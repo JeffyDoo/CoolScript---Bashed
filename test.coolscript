@@ -1,0 +1,28 @@
+#!/usr/local/bin/coolscript
+
+set _name is !ask _What is your name_!_
+set _num is !random _1 to 10_!_
+
+function _talk_to_user_
+	if anycase _-name- is Tyler_
+		speak _Your name is -name-_
+	elif _-name- is Jeff_
+		speak _Your name is -name-, not Tyler_
+	else 
+		speak _Your name is -name-, not Tyler or Jeff_
+		set _time is 11:00_
+	end
+
+	if _-time- is not 11:00_
+		speak _The time is not 11_
+	else
+		speak _The time is -time-_
+	end
+	
+end 
+
+speak _hello_
+talk_to_user
+speak _The number is -num-_
+
+#Coments are cool
