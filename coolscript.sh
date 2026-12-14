@@ -3,10 +3,14 @@
 declare -A VARS
 declare -A FUNCS
 
-run=0
+mainLoop=()
+
+run=""
 skip=0
-anycase=0
+multicase=0
+cond_result=""
 depth=0
+skipDepth=0
 
 #its recording if its holding somthing
 is_recording=""
@@ -20,25 +24,29 @@ read_line() {
 	cmd="${without_tabs%% *}"
 
 	if [[ "$cmd" == "if" ]]; then
-		cmd_if "$(check_condition)"
+		check_condition
+		cmd_if "$cond_result"
 		return
 	elif [[ "$cmd" == "elif" ]]; then
-		cmd_elif "$(check_condition)"
+		check_condition
+		cmd_elif "$cond_result"
 		return
 	elif [[ "$cmd" == "else" ]]; then
 		cmd_else
 		return
 	elif [[ "$cmd" == "end" ]]; then
-		anycase=1 #add so you it makes the entrie block anycase unless you use anycase only
+		multicase=0 #done
 		cmd_end
 		return
 	fi
 	
-	if [[ "$skip" == 0 ]]; then
+	if [[ "$skipDepth" == 0 ]]; then
 		if [[ "$current" != \#* ]]; then
-			if [[ "$current" == *"!"* ]]; then
+			if [[ "$current" == *"!"*"!"* ]]; then
 				inner_cmd="${current#*!}"
 				inner_cmd="${inner_cmd%!*}"
+				inner_cmd="${inner_cmd# }"
+				inner_cmd="${inner_cmd% }"
 				before="${current%%!*}"
 				after="${current##*!}"
 				
@@ -88,64 +96,91 @@ read_line() {
 		fi
 		
 		if [[ -n "$cmd" && -n "${FUNCS[$cmd]}" ]]; then
+			if [[ "$without_tabs" == *" _"* ]]; then
+				format
+
+				read -ra argList <<< "$text"
+				local i=1
+				for arg in "${argList[@]}"; do
+					VARS["arg$i"]="$arg"
+					((i++))
+				done
+				
+				# greetUser _-userName-_
+				# greetUser _Connor_
+				# greetUser _-userName- 25_
+				# greetUser _Connor 25_
+				
+			fi
 			while IFS= read -r func_line; do
 				[[ -n "$func_line" ]] && read_line "$func_line"
 			done <<< "${FUNCS[$cmd]}"
+		fi
+
+		if [[ "$cmd" == "wait" ]]; then
+			format
+			cmd_wait "$text"
 		fi
 	fi
 else
 	return
 fi
 }
-#******************************************************FORMAT****************************************************************************************
+
+#********************************************************************Count Depth****************************************************************************************
+
+countDepth() {
+	if [[ "$cmd" == "if" ]]; then
+		((depth++))
+	elif [[ "$cmd" == "end" ]]; then
+		((depth--))
+	fi
+}
+
+#***************************************************************************FORMAT*************************************************************************************************************
 format() {
 	text="${without_tabs#*_}"
 	text="${text%_}"
-	
-	while [[ "$text" == *"-"*"-"* ]]; do
-		before_var="${text%%-*}"
-		var_part="${text#*-}"
-		var_name="${var_part%%-*}"
-		after_var="${var_part#*-}"
-		text="${before_var}${VARS[$var_name]}${after_var}"
+
+	for key in "${!VARS[@]}"; do
+		text="${text//-$key-/${VARS[$key]}}"
 	done
+	
 }
 #**************************************************************************CHECK CONDITION***************************************************************************
 check_condition() {
 	format
+
+	cond_result="false"
 	
 	if [[ "${without_tabs}" == *"is not"* ]]; then
 		local left="${text%% is not *}"
 		local right="${text#* is not }"
+
+		check_case "$without_tabs"
 		
-		if [[ "$without_tabs" == *"anycase"* ]]; then
-			left="${left,,}"
-			right="${right,,}"
-		fi
-		
-		[[ "$left" != "$right" ]] && echo "true" || echo "false"
+		[[ "$left" != "$right" ]] && cond_result="true"
 		
 	elif [[ "${without_tabs}" == *"is less than"* ]]; then
 		local left="${text%% is less than *}"
 		local right="${text#* is less than }"
-		(( $(echo "$left < $right" | bc -l) )) && echo "true" || echo "false"
+		(( $(echo "$left < $right" | bc -l) )) && cond_result="true"
 		
 	elif [[ "${without_tabs}" == *"is greater than"* ]]; then
 		local left="${text%% is greater than *}"
 		local right="${text#* is greater than }"
-		(( $(echo "$left > $right" | bc -l) )) && echo "true" || echo "false"
+		(( $(echo "$left > $right" | bc -l) )) && cond_result="true"
 		
 	else
 		local left="${text%% is *}"
 		local right="${text#* is }"
-		if [[ "${without_tabs}" == *"anycase "* ]]; then
-			left="${left,,}"
-			right="${right,,}"
-		fi
-		[[ "$left" == "$right" ]] && echo "true" || echo "false"
+
+		check_case "$without_tabs"		
+		
+		[[ "$left" == "$right" ]] && cond_result="true"
 	fi
 }
-#********************************************************************************CMDs**********************************************************************8
+#********************************************************************************CMDs*****************************************************************************************
 cmd_speak() {
 	echo -e "$1"
 }
@@ -160,42 +195,71 @@ cmd_ask() {
 	echo "$answer"
 } 
 cmd_if() {
-	if [[ "$1" == true ]]; then
-		run=1
-		skip=0
+	if ((skipDepth > 0)); then
+		((skipDepth++))
+		run+="1"
+	elif [[ "$1" == true ]]; then
+		skipDepth=0
+		run+="1"
 	else
-		run=0
-		skip=1
+		skipDepth=1
+		run+="0"
 	fi
 }
 cmd_elif() {
-	
-	if [[ "$run" == 0 ]] && [[ "$1" == true ]]; then
-		run=1
-		skip=0
-	else
-		skip=1
+	if ((skipDepth <= 1)); then
+		if [[ "${run: -1}" == 0 ]] && [[ "$1" == true ]]; then
+			run="${run%?}1"
+			skipDepth=0
+
+		else
+			skipDepth=1
+
+		fi
 	fi
 }
 
 cmd_else() {
-	if [[ "$run" == 0 ]]; then
-		run=1
-		skip=0
-	else
-		skip=1
+	if ((skipDepth <= 1)); then
+		if [[ "${run: -1}" == 0 ]];then
+			run="${run%?}1"
+			skipDepth=0
+		else
+			skipDepth=1
+		fi
 	fi
 	
 }
 cmd_end() {
-	run=0
-	skip=0
+	run="${run%?}"
+	if ((skipDepth > 0)); then
+		((skipDepth--))
+	fi
 }
 cmd_random() {
 	shuf -i "$1-$2" -n 1
 }
 cmd_function() {
 	FUNCS["$1"]="$2"
+}
+cmd_wait() {
+	sleep "$1"
+}
+#***********************************************************************************ANY/SOLO/MULTI-case code************************************************************
+
+check_case(){
+
+	local prefix="${without_tabs}"
+
+	if [[ "$prefix" == *"solocase"* ]]; then
+		left="${left,,}"
+		right="${right,,}"
+		
+	elif [[ "$prefix" == *"multicase"* || "$multicase" == 1 ]]; then
+		left="${left,,}"
+		right="${right,,}"
+		multicase=1
+	fi
 }
 
 #*************************************************************************************MAIN LOOP***********************************************************************************
@@ -208,23 +272,18 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 		FUNCS["$text"]=""
 		is_recording="$text"
 		depth=1
-
 	elif [[ -n "$is_recording" ]]; then
-		if [[ "$cmd" == "if" ]]; then
-			((depth++))
-			FUNCS["$is_recording"]+="$without_tabs"$'\n'
-		elif [[ "$cmd" == "end" ]]; then
-			((depth--))
-			if [[ "${depth}" == 0 ]]; then
-				is_recording=""
-			else
-				FUNCS["$is_recording"]+="$without_tabs"$'\n'
-			fi
+		countDepth
+		if [[ "$depth" == 0 ]]; then 
+			is_recording=""
 		else
 			FUNCS["$is_recording"]+="$without_tabs"$'\n'
 		fi
+	
 	else
 		read_line "$without_tabs"
 	fi
 	
 done < "$1"
+
+#I tried adding for and while loops, but it was tourture i spent two days on with almost no tracked programing so im simply giving up, this was fun for a second ut now im just tired and it works well enough so i dont care

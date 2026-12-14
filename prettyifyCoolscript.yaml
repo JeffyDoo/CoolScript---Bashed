@@ -1,0 +1,26 @@
+filetype: coolscript
+
+detect:
+    filename: "\\.coolscript$"
+
+rules:
+    # Keywords (longer 'is ...' phrases before 'is')
+    - statement: "\\b(speak|set|ask|math|if|elif|else|end|solocase|multicase|is less than|is greater than|is not|is|random|function|wait)\\b"
+
+    # Text inside _..._ with nested variables and commands
+    - constant.string:
+        start: "_"
+        end: "_"
+        rules:
+            - identifier: "-[a-zA-Z0-9_]+-"
+            - special: "![^!]*!"
+
+    # Variables inside -...-
+    - identifier: "-[a-zA-Z0-9_]+-"
+
+    # Nested commands inside !...!
+    - special: "![^!]*!"
+
+    # Comments starting with #
+    - comment: "#.*$"
+
