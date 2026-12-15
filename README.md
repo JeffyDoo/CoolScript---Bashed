@@ -1,6 +1,6 @@
 # Coolscript
 
-Coolscript is a custom programming language built entirely in Bash for the [Hack Club](https://hackclub.com) program [Bashed](https://hackclub.com).
+Coolscript is a custom programming language built entirely in Bash for the [Hack Club](https://hackclub.com) program [Bashed](https://bashed.hackclub.com).
 
 ### Features
 Coolscript contains many commands of a typical language, like `speak`, `set`, and `math`.
@@ -48,3 +48,7 @@ You must also have `shuf` and `bc` installed. Most Linux systems do, but Coolscr
 | `function _myFunc_` ... `end` | Creates a function to be called later | `myFunc() { ... }` |
 | `myFunc _arg1 arg2_` | Used to run the specific function, pass arg1 and up to pass values through it | `myFunc "arg1" "arg2"` |
 | `# comment` | A typical comment, will not run anything after a # | `# comment` |
+| `clear` | Used to delete all text off the terminal, is permanently gone | `clear` |
+| `clear _safe_` | Used to hide all text on the terminal, can be scrolled back up to | `clear -x` |
+| `help _speak_` | Provides a simple definition of the command given (or `help _all_` for a full list), must be run to use | `man` |
+| `exit` | Cleanly exits the program | `exit 0` |
