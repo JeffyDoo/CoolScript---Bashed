@@ -4,7 +4,7 @@ echo "Starting the installer..."
 
 sudo cp coolscript.sh /usr/local/bin/coolscript
 sudo chmod +x /usr/local/bin/coolscript
-chmod +x *.coolscript uninstall.sh 2>/dev/null
+chmod +x *.coolscript uninstaller.sh 2>/dev/null
 
 mkdir -p "$HOME/.config/micro/syntax"
 cp prettyifyCoolscript.yaml "$HOME/.config/micro/syntax/coolscript.yaml"

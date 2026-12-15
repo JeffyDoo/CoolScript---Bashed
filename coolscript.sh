@@ -86,45 +86,59 @@ read_line() {
 			fi
 			if [[ "$cmd" == "random" ]]; then
 				format
-			first_num="${text%% to *}"
-			second_num="${text#* to }"
-			cmd_random "$first_num" "$second_num"
-			# 1
-			# 100
-			# 1 to 100
-			
-		fi
-		
-		if [[ -n "$cmd" && -n "${FUNCS[$cmd]}" ]]; then
-			if [[ "$without_tabs" == *" _"* ]]; then
-				format
-
-				read -ra argList <<< "$text"
-				local i=1
-				for arg in "${argList[@]}"; do
-					VARS["arg$i"]="$arg"
-					((i++))
-				done
-				
-				# greetUser _-userName-_
-				# greetUser _Connor_
-				# greetUser _-userName- 25_
-				# greetUser _Connor 25_
-				
+				first_num="${text%% to *}"
+				second_num="${text#* to }"
+				cmd_random "$first_num" "$second_num"
+				# 1
+				# 100
+				# 1 to 100
 			fi
-			while IFS= read -r func_line; do
-				[[ -n "$func_line" ]] && read_line "$func_line"
-			done <<< "${FUNCS[$cmd]}"
-		fi
+			
+			if [[ -n "$cmd" && -n "${FUNCS[$cmd]}" ]]; then
+				if [[ "$without_tabs" == *" _"* ]]; then
+					format
 
-		if [[ "$cmd" == "wait" ]]; then
-			format
-			cmd_wait "$text"
+					read -ra argList <<< "$text"
+					local i=1
+					for arg in "${argList[@]}"; do
+						VARS["arg$i"]="$arg"
+						((i++))
+					done
+					
+					# greetUser _-userName-_
+					# greetUser _Connor_
+					# greetUser _-userName- 25_
+					# greetUser _Connor 25_
+				fi
+				while IFS= read -r func_line; do
+					[[ -n "$func_line" ]] && read_line "$func_line"
+				done <<< "${FUNCS[$cmd]}"
+			fi
+
+			if [[ "$cmd" == "wait" ]]; then
+				format
+				cmd_wait "$text"
+			fi
+
+			if [[ "$cmd" == "clear" ]]; then
+				if [[ "$without_tabs" == *"_safe_"* ]]; then
+					cmd_clear "true"
+				else
+					cmd_clear "false"
+				fi
+			fi
+
+			if [[ "$cmd" == "help" ]]; then
+				cmd_help "$without_tabs"
+			fi
+
+			if [[ "$cmd" == "exit" ]]; then
+				cmd_exit
+			fi
 		fi
+	else
+		return
 	fi
-else
-	return
-fi
 }
 
 #********************************************************************Count Depth****************************************************************************************
@@ -145,8 +159,8 @@ format() {
 	for key in "${!VARS[@]}"; do
 		text="${text//-$key-/${VARS[$key]}}"
 	done
-	
 }
+
 #**************************************************************************CHECK CONDITION***************************************************************************
 check_condition() {
 	format
@@ -180,6 +194,7 @@ check_condition() {
 		[[ "$left" == "$right" ]] && cond_result="true"
 	fi
 }
+
 #********************************************************************************CMDs*****************************************************************************************
 cmd_speak() {
 	echo -e "$1"
@@ -211,10 +226,8 @@ cmd_elif() {
 		if [[ "${run: -1}" == 0 ]] && [[ "$1" == true ]]; then
 			run="${run%?}1"
 			skipDepth=0
-
 		else
 			skipDepth=1
-
 		fi
 	fi
 }
@@ -228,7 +241,6 @@ cmd_else() {
 			skipDepth=1
 		fi
 	fi
-	
 }
 cmd_end() {
 	run="${run%?}"
@@ -245,10 +257,59 @@ cmd_function() {
 cmd_wait() {
 	sleep "$1"
 }
+cmd_clear() {
+	if [[ "$1" == "true" ]]; then
+		clear -x
+	else
+		clear
+	fi
+}
+cmd_help() {
+	if [[ "$cmd" == "help" ]]; then
+		if [[ "$without_tabs" == *"_speak_"* ]]; then
+			cmd_speak "Prints information to the terminal"
+		elif [[ "$without_tabs" == *"_math_"* ]]; then
+			cmd_speak "Solves a math problem and prints it to the terminal unless stored as a variable"
+		elif [[ "$without_tabs" == *"_set_"* ]]; then
+			cmd_speak "Stores its argument as a variable under a set name"
+		elif [[ "$without_tabs" == *"_ask_"* ]]; then
+			cmd_speak "Asks the terminal a question, does not store it unless paired with set, see set for more details"
+		elif [[ "$without_tabs" == *"_random_"* ]]; then
+			cmd_speak "Pulls a random number from within the set bounds min and max"
+		elif [[ "$without_tabs" == *"_clear_"* ]]; then
+			cmd_speak "Clears the terminal when run, can be run either on its own to delete all text or as clear _safe_ to simply hide the text"
+		elif [[ "$without_tabs" == *"_help_"* ]]; then
+			cmd_speak "If you don't know how to use this one, there's no hope for you"
+		elif [[ "$without_tabs" == *"_is not_"* ]]; then
+			cmd_speak "Only runs its code if its left value is not equal to its right"
+		elif [[ "$without_tabs" == *"_is greater than_"* ]]; then
+			cmd_speak "Only runs its code if its left value is greater than its right"
+		elif [[ "$without_tabs" == *"_is less than_"* ]]; then
+			cmd_speak "Only runs its code if its left value is less than its right"
+		elif [[ "$without_tabs" == *"_is_"* ]]; then
+			cmd_speak "Only runs its code if its left value is equal to its right"
+		elif [[ "$without_tabs" == *"_function_"* ]]; then
+			cmd_speak "Saves a chunk of code under a set name for use later"
+		elif [[ "$without_tabs" == *"_arg_"* ]] || [[ "$without_tabs" == *"_arg1_"* ]]; then
+			cmd_speak "arg1, arg2, arg3 and so on are variables you can pass to your functions"
+		elif [[ "$without_tabs" == *"_wait_"* ]]; then
+			cmd_speak "Suspends your program for the set amount of time"
+		elif [[ "$without_tabs" == *"_exit_"* ]]; then
+			cmd_speak "Stops the program immediately"
+		elif [[ "$without_tabs" == *"_all_"* ]]; then
+			cmd_speak "Commands: speak, math, set, ask, random, clear, help, exit, is, is not, is greater than, is less than, function, arg1, wait"
+		else 
+			cmd_speak "Please input a valid command, see help _all_ for a list"
+		fi
+	fi
+}
+cmd_exit() {
+	exit 0
+}
+
 #***********************************************************************************ANY/SOLO/MULTI-case code************************************************************
 
 check_case(){
-
 	local prefix="${without_tabs}"
 
 	if [[ "$prefix" == *"solocase"* ]]; then
@@ -279,11 +340,10 @@ while IFS= read -r line || [[ -n "$line" ]]; do
 		else
 			FUNCS["$is_recording"]+="$without_tabs"$'\n'
 		fi
-	
 	else
 		read_line "$without_tabs"
 	fi
 	
 done < "$1"
 
-#I tried adding for and while loops, but it was tourture i spent two days on with almost no tracked programing so im simply giving up, this was fun for a second ut now im just tired and it works well enough so i dont care
+#I tried adding for and while loops, but it was torture i spent two days on with almost no tracked programing so im simply giving up, this was fun for a second ut now im just tired and it works well enough so i dont care
