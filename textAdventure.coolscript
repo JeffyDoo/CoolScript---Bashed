@@ -1,0 +1,338 @@
+#!/usr/local/bin/coolscript
+
+clear _safe_
+
+set _leverPullCount is 0_
+set _isLeverPulled is no_
+set _hasCandle is false_
+set _hallStepCount is 0_
+set _encounterId is !random _1 to 3_!_
+
+# ==============================================================================
+# 1. MAIN ROOM & WALL ENCOUNTERS
+# ==============================================================================
+
+function _roomSearch_
+	set _roomDirection is !ask _Where would you like to search (left/right/front/back)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-roomDirection- is left_
+		if _-isLeverPulled- is yes_
+			speak _You're already here, and the lever is already pulled. There is still nothing._
+			wait _0.25_
+			speak _\n_
+			roomSearch
+		else
+			if _-hasCandle- is false_
+				set _hasCandle is true_
+				speak _You pick up the candle in front of you, look to your -roomDirection-, and begin to look for hints as to where you are._
+				wait _1_
+				speak _  -  -  -  -  -  -  -  -  (  *  )  -  -  -  -  -  -  -  -_
+				wait _0.25_
+				speak _You see a large lever affixed to the wall._
+				wait _0.25_
+				roomLeftLever
+			else 
+				speak _You see a large lever affixed to the wall._
+				wait _0.25_
+				roomLeftLever
+			end
+		end
+	elif multicase _-roomDirection- is right_
+		if _-hasCandle- is false_
+			set _hasCandle is true_
+			speak _You pick up the candle in front of you, look to your -roomDirection-, and begin to look for hints as to where you are._
+			wait _1_
+			speak _  -  -  -  -  -  -  -  -  (  *  )  -  -  -  -  -  -  -  -_
+			wait _0.25_
+			roomRightHole
+		else
+			roomRightHole
+		end
+	elif multicase _-roomDirection- is front_
+		if _-hasCandle- is false_
+			set _hasCandle is true_
+			speak _You pick up the candle in front of you, look to your -roomDirection-, and begin to look for hints as to where you are._
+			wait _1_
+			speak _  -  -  -  -  -  -  -  -  (  *  )  -  -  -  -  -  -  -  -_
+			wait _0.25_
+			roomFrontDoor
+		else
+			roomFrontDoor
+		end
+	elif multicase _-roomDirection- is back_
+		if _-hasCandle- is false_
+			set _hasCandle is true_
+			speak _You pick up the candle in front of you, look to your -roomDirection-, and begin to look for hints as to where you are._
+			wait _1_
+			speak _  -  -  -  -  -  -  -  -  (  *  )  -  -  -  -  -  -  -  -_
+			wait _0.25_
+			roomBackWall
+		else
+			roomBackWall
+		end
+	else
+		speak _Pick left, right, front, or back._
+		wait _0.25_
+		speak _\n_
+		roomSearch
+	end
+end
+
+function _roomLeftLever_
+	set _leverChoice is !ask _Would you like to pull the lever? (y/n)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-leverChoice- is y_
+		set _leverPullCount is !math _-leverPullCount- + 1_!_
+		if _-leverPullCount- is 5_
+			speak _Fifth try's the charm right? Because the lever finally gives, and with it the room begins to shake..._
+			wait _1_
+			speak _  ~ ~ ~  R U M B L E  ~ ~ ~_
+			wait _1_
+			speak _When the room stops shaking, nothing seems different._
+			set _isLeverPulled is yes_
+			wait _1_
+			speak _\n_
+			roomSearch
+		else
+			speak _The lever doesn't even budge..._
+			wait _0.25_
+			speak _\n_
+			roomLeftLever
+		end
+	else
+		speak _You step away from the lever_
+		wait _0.25_
+		speak _\n_
+		roomSearch
+	end
+end
+
+function _roomRightHole_
+	set _holeChoice is !ask _A fist shaped hole in the wall, you should probably leave it alone right? (y/y)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-holeChoice- is y_
+		speak _Probably best_
+		wait _0.25_
+		speak _\n_
+		roomSearch 
+	elif _-holeChoice- is not n_
+		speak _Probably best to leave it_
+		wait _0.25_
+		speak _\n_
+		roomSearch
+	else
+		clear
+		speak _======================================================================_
+		speak _                          [ GAME OVER ]_
+		speak _======================================================================_
+		speak _\n_
+		speak _U Died (ima make this do something later but rn i dont wanna gonna work on the real thing)_
+		wait _1_
+		speak _\n_
+		set _trick is !ask _I feel like you died too soon, would you like to continue? (y/n)_!_
+		wait _0.25_
+		speak _\n_
+		if multicase _-trick- is y_
+			speak _You are dead, how are you gonna keep playing_
+			wait _1_
+			exit
+		else 
+			speak _Thats too bad, it really is a fun game_
+			wait _1_
+			exit
+		end
+	end
+end
+
+function _roomFrontDoor_
+	speak _A large wooden door, locked from the outside_
+	wait _0.25_
+	speak _\n_
+	roomSearch
+end
+
+function _roomBackWall_
+	if _-isLeverPulled- is no_
+		speak _A wall, same as the others, fun fact about this wall, its made of stone, thats about it._
+		wait _0.25_
+		speak _\n_
+		roomSearch
+	else 
+		speak _Remember when I said it was just a wall, well the wall is gone now_
+		wait _1_
+		speak _\n_
+		set _hallEnterChoice is !ask _In place of the wall, you see a long hallway. Investigate? (y/n)_!_
+		wait _0.25_
+		speak _\n_
+		if multicase _-hallEnterChoice- is y_
+			clear _safe_
+			speak _======================================================================_
+			speak _                     [ THE ENDLESS HALLWAY ]_
+			speak _======================================================================_
+			speak _\n_
+			speak _You walk for what seems like forever and you still cant see the end_
+			wait _0.25_
+			speak _\n_
+			hallWalk
+		else
+			speak _You return to the middle of the room_
+			wait _0.25_
+			speak _\n_
+			roomSearch
+		end
+	end
+end
+
+# ==============================================================================
+# 2. THE HALLWAY & EXIT
+# ==============================================================================
+
+function _hallWalk_
+	set _hallMoveChoice is !ask _Keep walking or go back (backward/forward)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-hallMoveChoice- is forward_
+		set _hallStepCount is !math _-hallStepCount- + 1_!_
+		if _-hallStepCount- is 8_
+			speak _After ... you finally see the end_
+			wait _1_
+			speak _\n_
+			hallExit
+		else
+			speak _  .  .  .  footsteps echo down the dark stone  .  .  ._
+			wait _0.25_
+			speak _\n_
+			hallWalk
+		end
+	elif multicase _-hallMoveChoice- is backward_
+		set _hallStepCount is !math _-hallStepCount- - 1_!_
+		if _-hallStepCount- is less than 1_
+			set _hallStepCount is 0_
+			set _hallReturnChoice is !ask _You are at the entrance of the hallway, walk down? (y/n)_!_
+			wait _0.25_
+			speak _\n_
+			if multicase _-hallReturnChoice- is y_
+				hallWalk
+			else
+				clear _safe_
+				speak _======================================================================_
+				speak _                       [ THE DARK ROOM ]_
+				speak _======================================================================_
+				speak _\n_
+				speak _You head back to the main room._
+				wait _0.25_
+				speak _\n_
+				roomSearch
+			end
+		else
+			speak _  .  .  .  you retrace your steps through the dark  .  .  ._
+			wait _0.25_
+			speak _\n_
+			hallWalk
+		end
+	else
+		speak _Type forward or backward._
+		wait _0.25_
+		speak _\n_
+		hallWalk
+	end
+end
+
+function _hallExit_
+	speak _  *   *   *   *   *   *   *   *   *   *   *   *   *   *   *   *   *   *_
+	speak _\n_
+	set _hallExitChoice is !ask _Would you like to leave the hallway? (y/n)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-hallExitChoice- is y_
+		speak _As you leave the hallway, the blinding light of the sun hits you_
+		wait _1_
+		outsideClearing
+	else 
+		speak _You stay put, staring at the exit_
+		wait _1_
+		speak _\n_
+		hallExit
+	end
+end
+
+# ==============================================================================
+# 3. OUTSIDE & PATH ENCOUNTERS
+# ==============================================================================
+
+function _outsideClearing_
+	outsideChoosePath
+end
+
+function _outsideChoosePath_
+	clear _safe_
+	speak _======================================================================_
+	speak _                      [ THE SUNLIT CLEARING ]_
+	speak _======================================================================_
+	speak _\n_
+	speak _You step out into a sprawling, sunlit forest..._
+	wait _1_
+	speak _\n_
+	speak _As your eyes adjust to the sun, you see two paths in front of you. A long winding river and a dark forest_
+	wait _1_
+	speak _  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~_
+	speak _\n_
+	set _pathChoice is !ask _Which path would you like to take. (river/forest)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-pathChoice- is river_
+		encounterRiver
+	elif _-pathChoice- is forest_
+		encounterForest
+	else
+		speak _Pick river or forest._
+		wait _0.25_
+		speak _\n_
+		outsideChoosePath
+	end
+end
+
+function _encounterRiver_
+	clear _safe_
+	speak _======================================================================_
+	speak _                     [ THE WINDING RIVER ]_
+	speak _======================================================================_
+	wait _0.25_
+	speak _\n_
+	speak _River encounter coming soon!_
+	wait _0.25_
+	speak _\n_
+	exit
+end
+
+function _encounterForest_
+	clear _safe_
+	speak _======================================================================_
+	speak _                      [ THE DARK FOREST ]_
+	speak _======================================================================_
+	wait _0.25_
+	speak _\n_
+	speak _Forest encounter coming soon!_
+	wait _0.25_
+	speak _\n_
+	exit
+end
+
+# ==============================================================================
+# 4. GAME START
+# ==============================================================================
+
+speak _======================================================================_
+speak _                       [ THE DARK ROOM ]_
+speak _======================================================================_
+speak _\n_
+speak _You wake up in a dark room lit only by a single candle in front of you._
+wait _2_
+speak _\n_
+speak _The air is stale, like no one has been here for a long time._
+wait _0.25_
+speak _\n_
+roomSearch
