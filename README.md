@@ -23,7 +23,7 @@ If you ever feel like uninstalling coolscript, run this command:
 ### Notice
 Coolscript does not have `for` loops or `while` loops—you must rely on function recursion for these features.
 
-You must also have `shuf` and `bc` installed. Most Linux systems do, but Coolscript will not work without them.
+You must also have `shuf`, `bc`, and `mpg123` (for `.mp3` audio playback with `play`) installed. Most Linux systems include `shuf`, and `./installer.sh` will install `mpg123` and `bc` automatically.
 
 ---
 
@@ -51,4 +51,6 @@ You must also have `shuf` and `bc` installed. Most Linux systems do, but Coolscr
 | `clear` | Used to delete all text off the terminal, is permanently gone | `clear` |
 | `clear _safe_` | Used to hide all text on the terminal, can be scrolled back up to | `clear -x` |
 | `help _speak_` | Provides a simple definition of the command given (or `help _all_` for a full list), must be run to use | `man` |
+| `keyboard _on_` | Uses `on` and `off` to toggle the user's keyboard visibility and cursor | `stty echo` / `stty -echo` |
+| `play` | Can be run empty or as `play _beep_` for a terminal beep, or paired with an `.mp3` file path to play that file | `printf '\a'` / `mpg123 -q file.mp3 &` |
 | `exit` | Cleanly exits the program | `exit 0` |

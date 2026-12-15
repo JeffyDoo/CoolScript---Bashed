@@ -1,6 +1,7 @@
 #!/usr/local/bin/coolscript
 
 clear _safe_
+keyboard _off_
 
 set _leverPullCount is 0_
 set _isLeverPulled is no_
@@ -302,10 +303,28 @@ function _encounterRiver_
 	speak _======================================================================_
 	wait _0.25_
 	speak _\n_
-	speak _River encounter coming soon!_
+	if _-encounterId- is 1_
+		riverEncounter1
+	elif _-encounterId- is 2_
+		riverEncounter2
+	else
+		riverEncounter3
+	end
 	wait _0.25_
 	speak _\n_
 	exit
+end
+
+function _riverEncounter1_
+	speak _You hit river encounter 1_
+end
+
+function _riverEncounter2_
+	speak _You hit river encounter 2_
+end
+
+function _riverEncounter3_
+	speak _You hit river encounter 3_
 end
 
 function _encounterForest_
@@ -315,10 +334,28 @@ function _encounterForest_
 	speak _======================================================================_
 	wait _0.25_
 	speak _\n_
-	speak _Forest encounter coming soon!_
+	if _-encounterId- is 1_
+		forestEncounter1
+	elif _-encounterId- is 2_
+		forestEncounter2
+	else
+		forestEncounter3
+	end
 	wait _0.25_
 	speak _\n_
 	exit
+end
+
+function _forestEncounter1_
+	speak _You hit forest encounter 1_
+end
+
+function _forestEncounter2_
+	speak _You hit forest encounter 2_
+end
+
+function _forestEncounter3_
+	speak _You hit forest encounter 3_
 end
 
 # ==============================================================================

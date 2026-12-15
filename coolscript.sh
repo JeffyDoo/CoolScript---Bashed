@@ -1,5 +1,8 @@
 #!/bin/bash
 
+trap 'stty echo < /dev/tty 2>/dev/null; printf "\e[?25h" > /dev/tty 2>/dev/null' EXIT
+
+
 declare -A VARS
 declare -A FUNCS
 
@@ -11,6 +14,7 @@ multicase=0
 cond_result=""
 depth=0
 skipDepth=0
+keyboard_off=0
 
 #its recording if its holding somthing
 is_recording=""
@@ -135,6 +139,13 @@ read_line() {
 			if [[ "$cmd" == "exit" ]]; then
 				cmd_exit
 			fi
+			if [[ "$cmd" == "keyboard" ]]; then
+				cmd_keyboard "$without_tabs"
+			fi
+			if [[ "$cmd" == "play" ]]; then
+				format
+				cmd_play "$text"
+			fi
 		fi
 	else
 		return
@@ -206,9 +217,16 @@ cmd_set() {
 	VARS["$1"]="$2"
 }
 cmd_ask() {
-	read -rp "$1 " answer < /dev/tty
+	read -r -t 0.01 -n 10000 discard < /dev/tty 2>/dev/null
+	stty echo < /dev/tty 2>/dev/null
+	printf '\e[?25h' > /dev/tty
+	read -erp "$1 " answer < /dev/tty
+	if [[ "$keyboard_off" == 1 ]]; then
+		stty -echo < /dev/tty 2>/dev/null
+		printf '\e[?25l' > /dev/tty
+	fi
 	echo "$answer"
-} 
+}
 cmd_if() {
 	if ((skipDepth > 0)); then
 		((skipDepth++))
@@ -296,8 +314,12 @@ cmd_help() {
 			cmd_speak "Suspends your program for the set amount of time"
 		elif [[ "$without_tabs" == *"_exit_"* ]]; then
 			cmd_speak "Stops the program immediately"
+		elif [[ "$without_tabs" == *"_keyboard_"* ]]; then
+			cmd_speak "Turns keyboard typing visibility and cursor on or off (keyboard _on_ / keyboard _off_)"
+		elif [[ "$without_tabs" == *"_play_"* ]]; then
+			cmd_speak "Plays a sound if on its own, can also be paired with a file path to play that sound"
 		elif [[ "$without_tabs" == *"_all_"* ]]; then
-			cmd_speak "Commands: speak, math, set, ask, random, clear, help, exit, is, is not, is greater than, is less than, function, arg1, wait"
+			cmd_speak "Commands: speak, math, set, ask, random, clear, help, exit, keyboard, is, is not, is greater than, is less than, function, arg1, wait, play"
 		else 
 			cmd_speak "Please input a valid command, see help _all_ for a list"
 		fi
@@ -306,7 +328,26 @@ cmd_help() {
 cmd_exit() {
 	exit 0
 }
-
+cmd_keyboard() {
+	if [[ "$without_tabs" == *"_on_"* ]]; then
+		keyboard_off=0
+		read -r -t 0.01 -n 10000 discard < /dev/tty 2>/dev/null
+		stty echo < /dev/tty 2>/dev/null
+		printf '\e[?25h' > /dev/tty
+	elif [[ "$without_tabs" == *"_off_"* ]]; then
+		keyboard_off=1
+		stty -echo < /dev/tty 2>/dev/null
+		printf '\e[?25l' > /dev/tty
+	fi
+}
+cmd_play() {
+	if [[ "$without_tabs" == *"_beep_"* ]] || [[ "$without_tabs" == "play" ]]; then
+		printf '\a' > /dev/tty
+	elif [[ -f "$1" ]] && command -v mpg123 >/dev/null 2>&1; then
+		mpg123 -q "$1" >/dev/null 2>&1 &
+	fi
+}
+ 
 #***********************************************************************************ANY/SOLO/MULTI-case code************************************************************
 
 check_case(){
