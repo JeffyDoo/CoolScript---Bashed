@@ -29,4 +29,21 @@ else
 	echo "Could not find files, you may have removed them"
 fi
 
+if command -v mpg123 >/dev/null 2>&1; then
+	read -rp "Also remove mpg123? (y/n) " removeMpg
+	if [[ "${removeMpg,,}" == "y" ]]; then
+		if command -v apt >/dev/null 2>&1; then
+			sudo apt remove -y mpg123
+		elif command -v dnf >/dev/null 2>&1; then
+			sudo dnf remove -y mpg123
+		elif command -v pacman >/dev/null 2>&1; then
+			sudo pacman -R --noconfirm mpg123
+		elif command -v zypper >/dev/null 2>&1; then
+			sudo zypper remove -y mpg123
+		elif command -v brew >/dev/null 2>&1; then
+			brew uninstall mpg123
+		fi
+	fi
+fi
+
 sudo updatedb 2>/dev/null

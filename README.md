@@ -23,7 +23,7 @@ If you ever feel like uninstalling coolscript, run this command:
 ### Notice
 Coolscript does not have `for` loops or `while` loops—you must rely on function recursion for these features.
 
-You must also have `shuf`, `bc`, and `mpg123` (for `.mp3` audio playback with `play`) installed. Most Linux systems include `shuf`, and `./installer.sh` will install `mpg123` and `bc` automatically.
+You must also have `shuf`, `bc`, and `mpg123` (for `.mp3` audio playback with `sound`) installed. Most Linux systems include `shuf`, and `./installer.sh` will install `mpg123` and `bc` automatically.
 
 ---
 
@@ -52,5 +52,7 @@ You must also have `shuf`, `bc`, and `mpg123` (for `.mp3` audio playback with `p
 | `clear _safe_` | Used to hide all text on the terminal, can be scrolled back up to | `clear -x` |
 | `help _speak_` | Provides a simple definition of the command given (or `help _all_` for a full list), must be run to use | `man` |
 | `keyboard _on_` | Uses `on` and `off` to toggle the user's keyboard visibility and cursor | `stty echo` / `stty -echo` |
-| `play` | Can be run empty or as `play _beep_` for a terminal beep, or paired with an `.mp3` file path to play that file | `printf '\a'` / `mpg123 -q file.mp3 &` |
+| `sound` | Can be run as `sound _off_` to stop audio, or `sound _file.mp3_` to play a sound | `mpg123 -q file.mp3` |
+| `live` | Allows your script to keep running while `sound` plays in the background (`sound live _file.mp3_`) | `mpg123 -q file.mp3 &` |
+| `find 1 _song_` | Searches your computer for the 1st (or Nth) file starting with the given name and returns its path | `find "$HOME" -iname "song*"` |
 | `exit` | Cleanly exits the program | `exit 0` |

@@ -1,7 +1,6 @@
 #!/bin/bash
 
-trap 'stty echo < /dev/tty 2>/dev/null; printf "\e[?25h" > /dev/tty 2>/dev/null' EXIT
-
+trap 'stty echo < /dev/tty 2>/dev/null; printf "\e[?25h" > /dev/tty 2>/dev/null; killall mpg123 2>/dev/null' EXIT
 
 declare -A VARS
 declare -A FUNCS
@@ -142,9 +141,13 @@ read_line() {
 			if [[ "$cmd" == "keyboard" ]]; then
 				cmd_keyboard "$without_tabs"
 			fi
-			if [[ "$cmd" == "play" ]]; then
+			if [[ "$cmd" == "sound" ]]; then
 				format
-				cmd_play "$text"
+				cmd_sound "$text"
+			fi
+			if [[ "$cmd" == "find" ]]; then
+				format 
+				cmd_find "$text"
 			fi
 		fi
 	else
@@ -163,16 +166,18 @@ countDepth() {
 }
 
 #***************************************************************************FORMAT*************************************************************************************************************
+
 format() {
 	text="${without_tabs#*_}"
 	text="${text%_}"
 
 	for key in "${!VARS[@]}"; do
-		text="${text//-$key-/${VARS[$key]}}"
+		text="${text//-$key-/"${VARS[$key]}"}"
 	done
 }
 
 #**************************************************************************CHECK CONDITION***************************************************************************
+
 check_condition() {
 	format
 
@@ -316,10 +321,15 @@ cmd_help() {
 			cmd_speak "Stops the program immediately"
 		elif [[ "$without_tabs" == *"_keyboard_"* ]]; then
 			cmd_speak "Turns keyboard typing visibility and cursor on or off (keyboard _on_ / keyboard _off_)"
-		elif [[ "$without_tabs" == *"_play_"* ]]; then
-			cmd_speak "Plays a sound if on its own, can also be paired with a file path to play that sound"
+		elif [[ "$without_tabs" == *"_sound_"* ]]; then
+			cmd_speak "Plays sound when paired with a file path"
+		elif [[ "$without_tabs" == *"_live_"* ]]; then
+			cmd_speak "Keeps your music and script running at the same time"
+		elif [[ "$without_tabs" == *"_find_"* ]]; then
+			cmd_speak "Find a file of the users computer"
+
 		elif [[ "$without_tabs" == *"_all_"* ]]; then
-			cmd_speak "Commands: speak, math, set, ask, random, clear, help, exit, keyboard, is, is not, is greater than, is less than, function, arg1, wait, play"
+			cmd_speak "Commands: speak, math, set, ask, random, clear, help, exit, keyboard, is, is not, is greater than, is less than, function, arg1, wait, sound"
 		else 
 			cmd_speak "Please input a valid command, see help _all_ for a list"
 		fi
@@ -340,12 +350,37 @@ cmd_keyboard() {
 		printf '\e[?25l' > /dev/tty
 	fi
 }
-cmd_play() {
-	if [[ "$without_tabs" == *"_beep_"* ]] || [[ "$without_tabs" == "play" ]]; then
-		printf '\a' > /dev/tty
-	elif [[ -f "$1" ]] && command -v mpg123 >/dev/null 2>&1; then
-		mpg123 -q "$1" >/dev/null 2>&1 &
+cmd_sound() {
+	local file="${1//\\/}"
+	
+	if [[ "$without_tabs" == *"_off_"* ]]; then
+		killall mpg123 2>/dev/null
+	elif [[ -f "$file" ]] && [[ "$without_tabs" == *" live "* ]] && command -v mpg123 >/dev/null 2>&1; then
+		mpg123 -q "$file" >/dev/null 2>&1 &
+	elif [[ -f "$file" ]] && command -v mpg123 >/dev/null 2>&1; then
+		mpg123 -q "$file" >/dev/null 2>&1 
 	fi
+}
+cmd_find() {
+	local name="${1//\\/}"
+	local num=1
+	if [[ "$without_tabs" != "find _"* ]]; then
+		num="${without_tabs%% _*}"
+		num="${num#* }"
+	fi
+	local result
+	result=$(locate -i -b "$name*" 2>/dev/null | sed -n "${num}p")
+	if [[ -z "$result" ]]; then
+		result=$(find "$HOME" -iname "${name}*" 2>/dev/null | sed -n "${num}p")
+	fi
+	if [[ -n "$result" ]]; then
+		echo "$result"
+	else
+		cmd_speak "wrong"
+	fi
+# find 1
+# find 1 _file_
+# find 1 _file_
 }
  
 #***********************************************************************************ANY/SOLO/MULTI-case code************************************************************

@@ -1,0 +1,25 @@
+#!/usr/bin/env coolscript
+
+function _waitForStop_
+	set _stop is !ask _Say stop when ready to stop the song:_!_
+	if multicase _-stop- is stop_
+		sound _off_
+		speak _The song has ended_
+		wait _1_
+		exit
+	else
+		wait _0.5_
+		waitForStop
+	end
+end
+
+function _playSong_
+	set _name is !ask _What is the file name?_!_
+	set _file is !find 1 _-name-_!_
+	speak _Found: -file-_
+	sound live _-file-_
+	waitForStop
+end
+
+speak _running the song_
+playSong
