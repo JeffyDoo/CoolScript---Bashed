@@ -5,7 +5,7 @@ detect:
 
 rules:
     # Keywords (longer 'is ...' phrases before 'is')
-    - statement: "\\b(speak|set|ask|math|if|elif|else|end|solocase|multicase|is less than|is greater than|is not|is|random|function|wait|clear|help|exit|keyboard|sound|live|find)\\b"
+    - statement: "\\b(speak|set|ask|math|if|elif|else|end|solocase|multicase|is less than|is greater than|is not|is|random|function|wait|clear|help|exit|keyboard|sound|live|find|write|add|read)\\b"
 
     # Text inside _..._ (skips nested !...! and -var- underscores, stops at end of line)
     - constant.string:
@@ -18,7 +18,7 @@ rules:
                 start: "!"
                 end: "!|$"
                 rules:
-                    - statement: "\\b(ask|math|random)\\b"
+                    - statement: "\\b(ask|math|random|find|read)\\b"
                     - constant.string:
                         start: "_"
                         end: "_|$"
@@ -34,7 +34,7 @@ rules:
         start: "!"
         end: "!|$"
         rules:
-            - statement: "\\b(ask|math|random)\\b"
+            - statement: "\\b(ask|math|random|find|read)\\b"
             - constant.string:
                 start: "_"
                 end: "_|$"

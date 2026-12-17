@@ -1,0 +1,5 @@
+#!/usr/bin/env coolscript
+
+set _talk is Hello World_
+
+speak _-talk-_

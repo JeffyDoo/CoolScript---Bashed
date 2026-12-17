@@ -1,6 +1,6 @@
 # Coolscript
 
-Coolscript is a custom programming language built entirely in Bash for the [Hack Club](https://hackclub.com) program [Bashed](https://bashed.hackclub.com).
+Coolscript is a custom programming language built entirely in Bash for the [Hack Club](https://hackclub.com) program [Bashed](https://hackclub.com).
 
 ### Features
 Coolscript contains many commands of a typical language, like `speak`, `set`, and `math`.
@@ -54,5 +54,8 @@ You must also have `shuf`, `bc`, and `mpg123` (for `.mp3` audio playback with `s
 | `keyboard _on_` | Uses `on` and `off` to toggle the user's keyboard visibility and cursor | `stty echo` / `stty -echo` |
 | `sound` | Can be run as `sound _off_` to stop audio, or `sound _file.mp3_` to play a sound | `mpg123 -q file.mp3` |
 | `live` | Allows your script to keep running while `sound` plays in the background (`sound live _file.mp3_`) | `mpg123 -q file.mp3 &` |
-| `find 1 _song_` | Searches your computer for the 1st (or Nth) file starting with the given name and returns its path | `find "$HOME" -iname "song*"` |
+| `find _file_` | Used to search your computer for a file starting with the given name and return its path | `locate -i -b "file*"` |
+| `write _file -gameScore-_` | Used to write text or a variable to a file, overwriting what was there before | `echo -e "$gameScore" > path` |
+| `write add _file -gameScore-_` | Used to append text or a variable to the bottom of a file on a new line | `echo -e "$gameScore" >> path` |
+| `read _file_` | Used to print the contents of a file to the terminal | `cat path` |
 | `exit` | Cleanly exits the program | `exit 0` |

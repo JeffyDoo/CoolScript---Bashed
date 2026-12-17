@@ -1,4 +1,4 @@
-#!/usr/local/bin/coolscript
+#!/usr/bin/env coolscript
 
 clear _safe_
 keyboard _off_
@@ -197,7 +197,7 @@ function _hallWalk_
 	speak _\n_
 	if multicase _-hallMoveChoice- is forward_
 		set _hallStepCount is !math _-hallStepCount- + 1_!_
-		if _-hallStepCount- is 8_
+		if _-hallStepCount- is 11_
 			speak _After ... you finally see the end_
 			wait _1_
 			speak _\n_
