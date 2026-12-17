@@ -25,7 +25,7 @@ Coolscript does not have `for` loops or `while` loops—you must rely on functio
 
 You must also have `shuf`, `bc`, and `mpg123` (for `.mp3` audio playback with `sound`) installed. Most Linux systems include `shuf`, and `./installer.sh` will install `mpg123` and `bc` automatically.
 
-You can also go to [TextAdventure](URL) to find a fully functioning coolscript game!
+You can also go to [TextAdventure](https://github.com/JeffyDoo/Textadventure-game-for-coolscript.git) to find a fully functioning coolscript game!
 ---
 
 | Coolscript command | Description | Bash Equivalent |
