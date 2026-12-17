@@ -6,6 +6,7 @@ keyboard _off_
 set _leverPullCount is 0_
 set _isLeverPulled is no_
 set _hasCandle is false_
+set _hasKey is false_
 set _hallStepCount is 0_
 set _encounterId is !random _1 to 3_!_
 
@@ -111,7 +112,7 @@ function _roomLeftLever_
 end
 
 function _roomRightHole_
-	set _holeChoice is !ask _A fist shaped hole in the wall, you should probably leave it alone right? (y/y)_!_
+	set _holeChoice is !ask _A fist shaped hole in the wall, you should probably leave it alone right? (y/n)_!_
 	wait _0.25_
 	speak _\n_
 	if multicase _-holeChoice- is y_
@@ -125,12 +126,13 @@ function _roomRightHole_
 		speak _\n_
 		roomSearch
 	else
+		wait _2_
 		clear
 		speak _======================================================================_
 		speak _                          [ GAME OVER ]_
 		speak _======================================================================_
 		speak _\n_
-		speak _U Died (ima make this do something later but rn i dont wanna gonna work on the real thing)_
+		speak _You reach into the dark hole and immediately regret it._
 		wait _1_
 		speak _\n_
 		set _trick is !ask _I feel like you died too soon, would you like to continue? (y/n)_!_
@@ -149,10 +151,18 @@ function _roomRightHole_
 end
 
 function _roomFrontDoor_
-	speak _A large wooden door, locked from the outside_
-	wait _0.25_
-	speak _\n_
-	roomSearch
+	if _-hasKey- is true_
+		speak _A large wooden door, locked from the outside... wait, the bejeweled gold key matches the lock!_
+		wait _0.5_
+		speak _You turn the key, push open the heavy door, and step out into freedom_
+		wait _2_
+		youWin
+	else
+		speak _A large wooden door, locked from the outside_
+		wait _0.25_
+		speak _\n_
+		roomSearch
+	end
 end
 
 function _roomBackWall_
@@ -169,6 +179,7 @@ function _roomBackWall_
 		wait _0.25_
 		speak _\n_
 		if multicase _-hallEnterChoice- is y_
+			wait _2_
 			clear _safe_
 			speak _======================================================================_
 			speak _                     [ THE ENDLESS HALLWAY ]_
@@ -197,7 +208,7 @@ function _hallWalk_
 	speak _\n_
 	if multicase _-hallMoveChoice- is forward_
 		set _hallStepCount is !math _-hallStepCount- + 1_!_
-		if _-hallStepCount- is 11_
+		if _-hallStepCount- is 8_
 			speak _After ... you finally see the end_
 			wait _1_
 			speak _\n_
@@ -218,6 +229,7 @@ function _hallWalk_
 			if multicase _-hallReturnChoice- is y_
 				hallWalk
 			else
+				wait _2_
 				clear _safe_
 				speak _======================================================================_
 				speak _                       [ THE DARK ROOM ]_
@@ -250,7 +262,7 @@ function _hallExit_
 	speak _\n_
 	if multicase _-hallExitChoice- is y_
 		speak _As you leave the hallway, the blinding light of the sun hits you_
-		wait _1_
+		wait _2_
 		outsideClearing
 	else 
 		speak _You stay put, staring at the exit_
@@ -265,6 +277,7 @@ end
 # ==============================================================================
 
 function _outsideClearing_
+	set _encounterId is !random _1 to 3_!_
 	outsideChoosePath
 end
 
@@ -277,19 +290,30 @@ function _outsideChoosePath_
 	speak _You step out into a sprawling, sunlit forest..._
 	wait _1_
 	speak _\n_
-	speak _As your eyes adjust to the sun, you see two paths in front of you. A long winding river and a dark forest_
+	speak _As your eyes adjust to the sun, you see two paths in front of you. A long winding river and a dark forest, or you could always go back inside_
 	wait _1_
 	speak _  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~  .  ~_
 	speak _\n_
-	set _pathChoice is !ask _Which path would you like to take. (river/forest)_!_
+	set _pathChoice is !ask _Which path would you like to take. (river/forest/back)_!_
 	wait _0.25_
 	speak _\n_
 	if multicase _-pathChoice- is river_
+		wait _2_
 		encounterRiver
 	elif _-pathChoice- is forest_
+		wait _2_
 		encounterForest
+	elif _-pathChoice- is back_
+		speak _You head back through the endless hallway into the dark room_
+		wait _2_
+		clear _safe_
+		speak _======================================================================_
+		speak _                       [ THE DARK ROOM ]_
+		speak _======================================================================_
+		speak _\n_
+		roomSearch
 	else
-		speak _Pick river or forest._
+		speak _Pick river, forest, or back._
 		wait _0.25_
 		speak _\n_
 		outsideChoosePath
@@ -301,6 +325,8 @@ function _encounterRiver_
 	speak _======================================================================_
 	speak _                     [ THE WINDING RIVER ]_
 	speak _======================================================================_
+	speak _  _/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_/)_
+	speak _    ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~   ~  _
 	wait _0.25_
 	speak _\n_
 	if _-encounterId- is 1_
@@ -316,15 +342,124 @@ function _encounterRiver_
 end
 
 function _riverEncounter1_
-	speak _You hit river encounter 1_
+	askRiverQuestionOne
+end
+
+function _askRiverQuestionOne_
+	set _riverNum is !random _1 to 3_!_
+	speak _While following the river, you come across an old dock with a single boat occupied by a hooded figure_
+	wait _0.25_
+	speak _Figure: If you wish to cross the river you must answer my single question_
+	wait _0.25_
+	set _question is !ask _What number am I thinking of, 1, 2, or 3?_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-question- is -riverNum-_
+		speak _The figure sighs and motions towards itself, you step on the boat and set sail_
+		wait _2_
+		youWin
+	else
+		speak _In a flash you see the figure raise a staff and push you into the water_
+		wait _0.5_
+		speak _You wake up back at the clearing_
+		wait _2_
+		outsideClearing
+	end
 end
 
 function _riverEncounter2_
-	speak _You hit river encounter 2_
+	if _-hasKey- is true_
+		speak _You pass the empty mud hole where you already pulled out the chest, nothing left here_
+		wait _2_
+		outsideClearing
+	else
+		speak _As you walk, you come across a chest half sunk in the mud you only now realize is up to your ankles_
+		wait _0.25_
+		speak _\n_
+		openChest
+	end
+end
+
+function _openChest_
+	set _chestChoice is !ask _Would you like to retrieve the chest and open it, you will risk getting stuck. (y/n)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-chestChoice- is y_
+		set _doesOpen is !random _1 to 2_!_
+		if _-doesOpen- is 1_
+			speak _The chest won't come out of the mud_
+			wait _0.25_
+			speak _\n_
+			openChest
+		else
+			speak _The chest pulls out with a plop, you open it to find a bejeweled gold key in a strange pattern_
+			wait _0.25_
+			speak _You feel as if you have seen this pattern before_ 
+			set _hasKey is true_
+			wait _0.25_
+			speak _You should probably head back, the mud is up to your shins now_
+			wait _2_
+			outsideClearing
+		end
+	elif _-chestChoice- is n_
+		speak _You head back to the clearing, this can't be the right way_
+		wait _2_
+		outsideClearing
+	else
+		speak _Type y or n._
+		wait _0.25_
+		speak _\n_
+		openChest
+	end
 end
 
 function _riverEncounter3_
-	speak _You hit river encounter 3_
+	set _stonesNum is 0_
+	set _stonesLeft is 3_
+	speak _As you walk, you see a path of moss covered stones through the river_
+	wait _0.25_
+	speak _\n_
+	doWalk
+end
+
+function _doWalk_
+	set _walkAcross is !ask _Do you want to risk the stones? (y/n)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-walkAcross- is y_
+		useStones
+	elif _-walkAcross- is n_
+		speak _Probably dangerous, you head back to the clearing_
+		wait _2_
+		outsideClearing
+	else 
+		speak _Type y or n._
+		wait _0.25_
+		speak _\n_
+		doWalk
+	end 
+end
+
+function _useStones_
+	set _walkSafe is !random _1 to 6_!_
+	if _-walkSafe- is 6_
+		speak _You slipped and fell_
+		wait _2_
+		youdied
+	else
+		set _stonesNum is !math _-stonesNum- + 1_!_
+		set _stonesLeft is !math _-stonesLeft- - 1_!_
+		if _-stonesLeft- is 0_
+			speak _You hop onto the final stone and step safely onto the far bank!_
+			wait _2_
+			youWin
+		else
+			speak _You made it, -stonesLeft- to go_
+			wait _0.25_
+			speak _\n_
+			useStones
+		end
+	end
 end
 
 function _encounterForest_
@@ -347,15 +482,132 @@ function _encounterForest_
 end
 
 function _forestEncounter1_
-	speak _You hit forest encounter 1_
+	speak _While walking, your path turns to gravel as you see a sign pointing in three different directions, the text is old and faded_
+	wait _0.25_
+	speak _\n_
+	whichWay
+end
+
+function _whichWay_
+	set _direction is !ask _Which way would you like to go? (left/right/forwards)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-direction- is left_
+		speak _You walk left until you are met by two guards guarding a large town_
+		wait _0.25_
+		speak _After explaining your story they let you in the town_
+		wait _2_
+		youWin 
+	elif _-direction- is right_
+		speak _After hours of walking you end up right back at the clearing_
+		wait _2_
+		outsideClearing
+	elif _-direction- is forwards_
+		speak _While walking, you cross paths with a very angry group of wolves_
+		wait _2_
+		youdied
+	else 
+		speak _Pick left, right, or forwards._
+		wait _0.25_
+		speak _\n_
+		whichWay
+	end
 end
 
 function _forestEncounter2_
-	speak _You hit forest encounter 2_
+	speak _While walking you discover a large sleeping bear_
+	wait _0.25_
+	speak _\n_
+	bear
+end
+
+function _bear_
+	set _mode is !ask _What would you like to do? (wait/sneak/panic)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-mode- is wait_
+		speak _You wait behind a rock for hours until you hear the bear wake up_
+		wait _0.25_
+		speak _You watch as the bear wakes up and leaves_
+		wait _0.25_
+		speak _You keep walking and eventually make it to a small cottage that helps you_
+		wait _2_
+		youWin
+	elif _-mode- is sneak_
+		speak _In your fear, you walk the wrong way and end up back at the clearing_
+		wait _2_
+		outsideClearing
+	elif _-mode- is panic_
+		speak _You scream as loud as you can and bolt in a random direction, unfortunately, the bear is faster_
+		wait _2_
+		youdied
+	else
+		speak _Pick wait, sneak, or panic._
+		wait _0.25_
+		speak _\n_
+		bear
+	end
 end
 
 function _forestEncounter3_
-	speak _You hit forest encounter 3_
+	speak _While walking, you come up to a large mainly wooden watch-tower_
+	wait _0.25_
+	speak _\n_
+	options
+end
+
+function _options_
+	set _whatDo is !ask _What will you do? (yell/enter/FIRE)_!_
+	wait _0.25_
+	speak _\n_
+	if multicase _-whatDo- is yell_
+		speak _You yell up to the top, instantly, a freezing bucket of water is dumped on your head_
+		wait _0.25_
+		speak _You march back to the clearing soaking wet and annoyed_
+		wait _2_
+		outsideClearing
+	elif _-whatDo- is enter_
+		speak _As you enter, you are greeted by a room full of knights drawing their weapons_
+		wait _0.25_
+		speak _I dont think I need to tell you what happens next_
+		wait _2_
+		youdied
+	elif _-whatDo- is fire_
+		speak _While thinking of what to do, your eyes drift to the still lit candle you forgot you were holding_
+		wait _0.25_
+		speak _As the candle burns, an idea pops into your head_
+		wait _0.25_
+		speak _You run as fast as you can as the fire begins to take the tower's wooden frame_
+		wait _0.25_ 
+		speak _While running, you wind up in a village town square_
+		wait _2_
+		youWin
+	else
+		speak _Pick yell, enter, or FIRE._
+		wait _0.25_
+		speak _\n_
+		options
+	end
+end
+
+function _youWin_
+	clear _safe_
+	speak _======================================================================_
+	speak _                            [ YOU WIN ]_
+	speak _======================================================================_
+	speak _\n_
+	speak _Woah_
+	wait _1_
+	exit
+end
+
+function _youdied_
+	clear
+	speak _======================================================================_
+	speak _                          [ GAME OVER ]_
+	speak _======================================================================_
+	wait _1_
+	exit
 end
 
 # ==============================================================================

@@ -380,8 +380,10 @@ cmd_sound() {
 cmd_find() {
 	local name="${1//\\/}"
 	local num=1
-	num="${cmd_line%% _*}"
-	num="${num#* }"
+	if [[ "$cmd_line" != "find _"* ]]; then
+		num="${cmd_line%% _*}"
+		num="${num##* }"
+	fi
 	local result
 	result=$(locate -i -b "$name*" 2>/dev/null | sed -n "${num}p")
 	if [[ -z "$result" ]]; then
